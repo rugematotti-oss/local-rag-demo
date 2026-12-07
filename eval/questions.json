@@ -1,0 +1,5 @@
+[
+  {"question": "Replace with a question whose answer is in your PDFs", "must_contain": ["keyword1"]},
+  {"question": "Replace with a second real question", "must_contain": ["keyword2"]},
+  {"question": "What is the capital of Mars?", "must_contain": ["could not find"]}
+]
