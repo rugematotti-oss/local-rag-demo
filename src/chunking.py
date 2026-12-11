@@ -82,7 +82,7 @@ def chunk_documents(docs: list[dict], size: int, overlap: int) -> list[dict]:
     for doc in docs:
         for n, piece in enumerate(chunk_text(doc["text"], size, overlap)):
             out.append({
-                "text": piece,
+                "text": f"[{doc['source']} p.{doc['page']}]\n{piece}",
                 "source": doc["source"],
                 "page": doc["page"],
                 "id": f"{doc['source']}-p{doc['page']}-c{n}",

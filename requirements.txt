@@ -4,4 +4,9 @@ ollama>=0.3.0
 streamlit>=1.38.0
 python-docx
 openpyxl
-python-pptx
+python-pptxopenpyxl==3.1.5
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+python-docx==1.2.0
+python-pptx==1.0.2

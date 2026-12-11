@@ -20,8 +20,8 @@ SYSTEM_PROMPT = (
     "Never invent page numbers, filenames, or facts."
 )
 
-MAX_HISTORY_MESSAGES = 6   # was 10 — less context = faster prefill
-MAX_OUTPUT_TOKENS = 120    # cap rambling answers
+MAX_HISTORY_MESSAGES = 2
+MAX_OUTPUT_TOKENS = 120 
 
 
 def _verify_citations(answer_text, hits):
