@@ -1,5 +1,8 @@
-def chunk_text(text: str, size: int, overlap: int) -> list[str]:
-    """Split text into overlapping chunks, preferring to cut at whitespace."""
+import re
+
+
+def chunk_text_fixed(text: str, size: int, overlap: int) -> list[str]:
+    """Original fixed-size chunker. Kept for A/B comparison on Day 3."""
     text = " ".join(text.split())
     chunks = []
     start = 0
@@ -13,6 +16,64 @@ def chunk_text(text: str, size: int, overlap: int) -> list[str]:
         if end >= len(text):
             break
         start = max(end - overlap, start + 1)
+    return [c for c in chunks if c]
+
+
+def _split_long_paragraph(p: str, size: int) -> list[str]:
+    """Split an over-long paragraph on sentence boundaries."""
+    sentences = re.split(r"(?<=[.!?])\s+", p)
+    out, buf = [], ""
+    for s in sentences:
+        if len(buf) + len(s) + 1 <= size:
+            buf = f"{buf} {s}".strip()
+        else:
+            if buf:
+                out.append(buf)
+            buf = s
+    if buf:
+        out.append(buf)
+    return out
+
+
+def chunk_text(text: str, size: int, overlap: int) -> list[str]:
+    """Paragraph-aware chunking: keep structure, pack paragraphs, carry overlap."""
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    # If extraction gave us no blank lines, fall back to line breaks
+    if len(paragraphs) <= 1:
+        paragraphs = [p.strip() for p in text.split("\n") if p.strip()]
+
+    # Break over-long paragraphs into sentence-sized pieces
+    pieces = []
+    for p in paragraphs:
+        if len(p) <= size:
+            pieces.append(p)
+        else:
+            pieces.extend(_split_long_paragraph(p, size))
+
+    # Pack pieces into chunks
+    chunks, buf = [], ""
+    for p in pieces:
+        if len(buf) + len(p) + 2 <= size:
+            buf = f"{buf}\n\n{p}" if buf else p
+        else:
+            if buf:
+                chunks.append(buf)
+            buf = p
+    if buf:
+        chunks.append(buf)
+
+    # Carry overlap from the tail of the previous chunk
+    if overlap > 0 and len(chunks) > 1:
+        out = [chunks[0]]
+        for i in range(1, len(chunks)):
+            tail = chunks[i - 1][-overlap:]
+            # start the tail at a word boundary
+            sp = tail.find(" ")
+            if sp != -1:
+                tail = tail[sp + 1:]
+            out.append(f"{tail}\n\n{chunks[i]}".strip())
+        chunks = out
+
     return [c for c in chunks if c]
 
 
