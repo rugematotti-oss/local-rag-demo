@@ -1,7 +1,7 @@
 import re
 import time
 import ollama
-from config import LLM_MODEL, TOP_K
+from config import LLM_MODEL, TOP_K, MAX_OUTPUT_TOKENS, MAX_HISTORY_MESSAGES
 from src.store import query
 from src.i18n import get_language, all_refusals
 
@@ -29,10 +29,6 @@ def _build_system_prompt(lang: dict) -> str:
     )
 
 
-MAX_HISTORY_MESSAGES = 2
-MAX_OUTPUT_TOKENS = 120 
-
-
 def _verify_citations(answer_text, hits):
     real_pages = {h["page"] for h in hits}
     cited = {int(n) for n in re.findall(r"p\.(\d+)", answer_text)}
@@ -43,19 +39,31 @@ def _is_refusal(answer_text: str) -> bool:
     low = answer_text.lower()
     return any(r.lower() in low for r in all_refusals())
 
-def answer(question: str, history=None, language: str = "en"):
+def answer(question: str, history=None, language: str = "en", source_filter: str | None = None):
     lang = get_language(language)
     t0 = time.perf_counter()
 
-    hits = query(question, TOP_K)
+    hits = query(question, TOP_K, source_filter=source_filter)
     t1 = time.perf_counter()
 
     if not hits:
+        if source_filter:
+            return {
+                "answer": lang["refusal"],
+                "sources": [],
+                "fake_citations": [],
+                "refused": True,
+                "language": language,
+                "timings": {"retrieval_ms": (t1 - t0) * 1000, "generation_ms": 0,
+                            "total_ms": (t1 - t0) * 1000, "prompt_tokens": 0,
+                            "gen_tokens": 0, "prompt_ms": 0, "gen_only_ms": 0,
+                            "tokens_per_sec": 0},
+            }
         return {
-            "answer": lang["refusal"],
+            "answer": "No documents ingested yet.",
             "sources": [],
             "fake_citations": [],
-            "refused": True,
+            "refused": False,
             "language": language,
             "timings": {"retrieval_ms": (t1 - t0) * 1000, "generation_ms": 0,
                         "total_ms": (t1 - t0) * 1000, "prompt_tokens": 0,

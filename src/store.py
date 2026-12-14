@@ -1,52 +1,84 @@
+from config import STORAGE_DIR, COLLECTION_NAME, EMBED_MODEL
 import chromadb
-from config import STORAGE_DIR, COLLECTION_NAME
-from src.embeddings import embed
+from chromadb.utils import embedding_functions
+
+_client = None
+_embed_fn = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+        _client = chromadb.PersistentClient(path=str(STORAGE_DIR))
+    return _client
+
+
+def _get_embed_fn():
+    global _embed_fn
+    if _embed_fn is None:
+        _embed_fn = embedding_functions.OllamaEmbeddingFunction(
+            model_name=EMBED_MODEL,
+            url="http://localhost:11434/api/embeddings",
+        )
+    return _embed_fn
 
 
 def _collection():
-    client = chromadb.PersistentClient(path=str(STORAGE_DIR))
-    return client.get_or_create_collection(
-        name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"}
+    return _get_client().get_or_create_collection(
+        name=COLLECTION_NAME,
+        embedding_function=_get_embed_fn(),
     )
 
 
-def reset():
-    client = chromadb.PersistentClient(path=str(STORAGE_DIR))
-    try:
-        client.delete_collection(COLLECTION_NAME)
-    except Exception:
-        pass
-
-
-def add_chunks(chunks: list[dict], batch_size: int = 32):
+def add_chunks(chunks: list[dict]):
     col = _collection()
-    for i in range(0, len(chunks), batch_size):
-        batch = chunks[i:i + batch_size]
-        col.upsert(
-            ids=[c["id"] for c in batch],
-            documents=[c["text"] for c in batch],
-            embeddings=embed([c["text"] for c in batch]),
-            metadatas=[{"source": c["source"], "page": c["page"]} for c in batch],
-        )
+    if not chunks:
+        return
+    col.add(
+        ids=[c["id"] for c in chunks],
+        documents=[c["text"] for c in chunks],
+        metadatas=[{"source": c["source"], "page": c["page"]} for c in chunks],
+    )
+
+
+def query(question: str, k: int, source_filter: str | None = None) -> list[dict]:
+    col = _collection()
+    if col.count() == 0:
+        return []
+    where = {"source": source_filter} if source_filter else None
+    res = col.query(
+        query_texts=[question],
+        n_results=min(k, col.count()),
+        where=where,
+    )
+    hits = []
+    for i in range(len(res["ids"][0])):
+        hits.append({
+            "id": res["ids"][0][i],
+            "text": res["documents"][0][i],
+            "source": res["metadatas"][0][i]["source"],
+            "page": res["metadatas"][0][i]["page"],
+            "distance": res["distances"][0][i],
+        })
+    return hits
 
 
 def count() -> int:
     return _collection().count()
 
 
-def query(question: str, top_k: int) -> list[dict]:
+def reset():
+    try:
+        _get_client().delete_collection(COLLECTION_NAME)
+    except Exception:
+        pass
+
+
+def list_sources() -> list[str]:
+    """Distinct filenames currently in the store."""
     col = _collection()
     if col.count() == 0:
         return []
-    res = col.query(query_embeddings=embed([question]), n_results=top_k)
-    hits = []
-    for text, meta, dist in zip(
-        res["documents"][0], res["metadatas"][0], res["distances"][0]
-    ):
-        hits.append({
-            "text": text,
-            "source": meta["source"],
-            "page": meta["page"],
-            "distance": dist,
-        })
-    return hits
+    data = col.get(include=["metadatas"])
+    return sorted({m["source"] for m in data["metadatas"]})
