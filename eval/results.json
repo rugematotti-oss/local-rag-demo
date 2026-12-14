@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "question": "According to the Reframe Project Brief, who are the group members?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, the group members are:\n\n1. Totti\n2. Naime\n3. Norton\n4. One more teammate (not specified by name)",
+    "sources": [
+      "Reframe Project Brief and Task Plan.pdf",
+      "Reframe Project Brief and Task Plan.pdf",
+      "Reframe Project Brief and Task Plan.pdf"
+    ],
+    "elapsed_s": 43.531058000000485
+  },
+  {
+    "id": 2,
+    "question": "Who is the fictional client and what is her role?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "The fictional client is Margaux Delaporte, who is the VP of Commerce at Northbank Retail.",
+    "sources": [
+      "Reframe Project Brief and Task Plan.pdf",
+      "Reframe Project Brief and Task Plan.pdf",
+      "suivi_candidatures_stage.xlsx"
+    ],
+    "elapsed_s": 41.64937250000003
+  },
+  {
+    "id": 3,
+    "question": "What are the five decisions that cannot be handed to the AI?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to [Reframe Project Brief and Task Plan.pdf p.1], the five decisions that cannot be handed to the AI are:\n\n1. The starting product.\n2. The priority target segment.\n3. Turning a feature into a benefit.\n4. The coherence of the 4Ps and the pricing call.\n5. The critical curation of what the AI produces.",
+    "sources": [
+      "Reframe Project Brief and Task Plan.pdf",
+      "Reframe Project Brief and Task Plan.pdf",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 29.556746700000076
+  },
+  {
+    "id": 4,
+    "question": "What does the ground rules section say about reusing real brands?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, the ground rules section states that \"Never reuse a real brand's logos, photos or copy. Regenerate every visual. Rename the offer if it helps.\"",
+    "sources": [
+      "Reframe Project Brief and Task Plan.pdf",
+      "CodeWash_Defense_EN.pptx",
+      "Reframe Project Brief and Task Plan.pdf"
+    ],
+    "elapsed_s": 14.61008159999983
+  },
+  {
+    "id": 5,
+    "question": "What is diagram_lexdiv.py about?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "It's a Python script that generates a visual pipeline diagram showing how lexical diversity is computed and saves it as a PNG image.",
+    "sources": [
+      "diagram_lexdiv_docs.docx",
+      "diagram_lexdiv_docs.docx",
+      "diagram_lexdiv_docs.docx"
+    ],
+    "elapsed_s": 19.974079300001904
+  },
+  {
+    "id": 6,
+    "question": "What Python script is referenced in diagram_lexdiv_docs.docx and what does it do?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "The Python script referenced in diagram_lexdiv_docs.docx is named \"diagram_lexdiv.py\". According to the usage section, it generates a visual pipeline diagram showing how lexical diversity is computed and saves it as a PNG image.",
+    "sources": [
+      "diagram_lexdiv_docs.docx",
+      "diagram_lexdiv_docs.docx",
+      "diagram_lexdiv_docs.docx"
+    ],
+    "elapsed_s": 19.467912399999477
+  },
+  {
+    "id": 7,
+    "question": "Which company did I apply to for an AI Intern role?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "You applied to Ubwiru for an AI Intern role.",
+    "sources": [
+      "suivi_candidatures_stage.xlsx",
+      "Reframe Project Brief and Task Plan.pdf",
+      "Reframe Project Brief and Task Plan.pdf"
+    ],
+    "elapsed_s": 6.777914800000872
+  },
+  {
+    "id": 8,
+    "question": "What is the status of the Google SWE Intern application?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, the status of the Google SWE Intern application is \"Rejet\u00e9\" (Rejected).",
+    "sources": [
+      "suivi_candidatures_stage.xlsx",
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 9.482014199998957
+  },
+  {
+    "id": 9,
+    "question": "What is CodeWash_Defense_EN.pptx about?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "CodeWash appears to be a project aimed at refactoring and improving an existing educational RPG game. The goal is to reduce technical debt, add new features, and enhance the overall maintainability of the code.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 31.53960079999888
+  },
+  {
+    "id": 10,
+    "question": "What is the title of the CodeWash defense presentation?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "The title of the CodeWash defense presentation is \"CODEWASH\".",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 19.907348300002923
+  },
+  {
+    "id": 11,
+    "question": "What is the CEO's annual salary?",
+    "in_docs": false,
+    "passed": true,
+    "refused": true,
+    "correct_source": false,
+    "reason": "",
+    "answer": "I could not find that in the documents. Try rephrasing your question or using different keywords.",
+    "sources": [
+      "diagram_lexdiv_docs.docx",
+      "Reframe Project Brief and Task Plan.pdf",
+      "suivi_candidatures_stage.xlsx"
+    ],
+    "elapsed_s": 42.153187899999466
+  },
+  {
+    "id": 12,
+    "question": "What was the total revenue for Q4 2024?",
+    "in_docs": false,
+    "passed": true,
+    "refused": true,
+    "correct_source": false,
+    "reason": "",
+    "answer": "I could not find that in the documents. Try rephrasing your question or using different keywords.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx",
+      "suivi_candidatures_stage.xlsx"
+    ],
+    "elapsed_s": 37.008942399999796
+  }
+]

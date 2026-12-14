@@ -70,15 +70,26 @@ def load_docx(path: Path) -> list[dict]:
 def load_xlsx(path: Path) -> list[dict]:
     wb = load_workbook(str(path), read_only=True, data_only=True)
     docs: list[dict] = []
+    aliases = {
+        "entreprise": "Entreprise (Company)",
+        "poste": "Poste (Role)",
+        "statut": "Statut (Status)",
+        "date": "Date",
+        "type de candidature": "Type de candidature (Application type)",
+        "date de relance": "Date de relance (Follow-up)",
+        "date de réponse": "Date de réponse (Response date)",
+        "lien annonce": "Lien annonce (Job link)",
+        "commentaires": "Commentaires (Comments)",
+    }
     for sheet_idx, sheet_name in enumerate(wb.sheetnames, start=1):
         sheet = wb[sheet_name]
         rows = list(sheet.iter_rows(values_only=True))
         if len(rows) < 2:
             continue
-        headers = [
-            str(h).strip() if h is not None and str(h).strip() else f"col_{i}"
-            for i, h in enumerate(rows[0])
-        ]
+        headers = []
+        for i, h in enumerate(rows[0]):
+            h_str = str(h).strip() if h is not None and str(h).strip() else f"col_{i}"
+            headers.append(aliases.get(h_str.lower(), h_str))
         lines = [f"File: {path.name} | Sheet: {sheet_name}"]
         for row_idx, row in enumerate(rows[1:], start=2):
             if all(v is None or str(v).strip() == "" for v in row):

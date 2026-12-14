@@ -1,5 +1,98 @@
 [
-  {"question": "Replace with a question whose answer is in your PDFs", "must_contain": ["keyword1"]},
-  {"question": "Replace with a second real question", "must_contain": ["keyword2"]},
-  {"question": "What is the capital of Mars?", "must_contain": ["could not find"]}
+{
+  "id": 1,
+  "question": "According to the Reframe Project Brief, who are the group members?",
+  "source": "Reframe Project Brief and Task Plan.pdf",
+  "expected": "Totti, Naime, Norton",
+  "in_docs": true,
+  "format": "pdf"
+},
+  {
+    "id": 2,
+    "question": "Who is the fictional client and what is her role?",
+    "source": "Reframe Project Brief and Task Plan.pdf",
+    "expected": "Margaux Delaporte, VP Commerce, Northbank Retail",
+    "in_docs": true,
+    "format": "pdf"
+  },
+  {
+    "id": 3,
+    "question": "What are the five decisions that cannot be handed to the AI?",
+    "source": "Reframe Project Brief and Task Plan.pdf",
+    "expected": "starting product, target segment, feature to benefit, 4Ps pricing, critical curation",
+    "in_docs": true,
+    "format": "pdf"
+  },
+  {
+    "id": 4,
+    "question": "What does the ground rules section say about reusing real brands?",
+    "source": "Reframe Project Brief and Task Plan.pdf",
+    "expected": "never reuse logos photos or copy, regenerate every visual",
+    "in_docs": true,
+    "format": "pdf"
+  },
+{
+  "id": 5,
+  "question": "What is diagram_lexdiv.py about?",
+  "source": "diagram_lexdiv_docs.docx",
+  "expected": "pipeline diagram lexical diversity",
+  "in_docs": true,
+  "format": "docx"
+},
+{
+  "id": 6,
+  "question": "What Python script is referenced in diagram_lexdiv_docs.docx and what does it do?",
+  "source": "diagram_lexdiv_docs.docx",
+  "expected": "diagram_lexdiv.py pipeline diagram",
+  "in_docs": true,
+  "format": "docx"
+},
+  {
+    "id": 7,
+    "question": "Which company did I apply to for an AI Intern role?",
+    "source": "suivi_candidatures_stage.xlsx",
+    "expected": "Ubwiru",
+    "in_docs": true,
+    "format": "xlsx"
+  },
+  {
+    "id": 8,
+    "question": "What is the status of the Google SWE Intern application?",
+    "source": "suivi_candidatures_stage.xlsx",
+    "expected": "Rejeté|rejected",
+    "in_docs": true,
+    "format": "xlsx"
+  },
+  {
+    "id": 9,
+    "question": "What is CodeWash_Defense_EN.pptx about?",
+    "source": "CodeWash_Defense_EN.pptx",
+    "expected": "CODEWASH refactoring and testing tool for software developers",
+    "in_docs": true,
+    "format": "pptx"
+  },
+  {
+    "id": 10,
+    "question": "What is the title of the CodeWash defense presentation?",
+    "source": "CodeWash_Defense_EN.pptx",
+    "expected": "CODEWASH",
+    "in_docs": true,
+    "format": "pptx"
+  },
+  {
+    "id": 11,
+    "question": "What is the CEO's annual salary?",
+    "source": null,
+    "expected": "refusal",
+    "in_docs": false,
+    "format": null
+  },
+  {
+    "id": 12,
+    "question": "What was the total revenue for Q4 2024?",
+    "source": null,
+    "expected": "refusal",
+    "in_docs": false,
+    "format": null
+  }
 ]
