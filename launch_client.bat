@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Ask Your Documents
+title RAG-Ubwiru
 
 if not exist ".venv\Scripts\activate.bat" (
   echo [ERROR] .venv not found. Create it with: python -m venv .venv
