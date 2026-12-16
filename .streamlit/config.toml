@@ -1,0 +1,18 @@
+[theme]
+base = "dark"
+primaryColor = "#C9A24B"
+backgroundColor = "#061420"
+secondaryBackgroundColor = "#0B2033"
+textColor = "#E6EDF3"
+
+[server]
+address = "localhost"
+port = 8501
+headless = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false

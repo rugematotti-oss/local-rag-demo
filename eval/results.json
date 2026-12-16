@@ -1,150 +1,6 @@
 [
   {
     "id": 1,
-    "question": "According to the Reframe Project Brief, who are the group members?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "According to the context, the group members are:\n\n1. Totti\n2. Naime\n3. Norton\n4. One more teammate (not specified by name)",
-    "sources": [
-      "Reframe Project Brief and Task Plan.pdf",
-      "Reframe Project Brief and Task Plan.pdf",
-      "Reframe Project Brief and Task Plan.pdf"
-    ],
-    "elapsed_s": 43.531058000000485
-  },
-  {
-    "id": 2,
-    "question": "Who is the fictional client and what is her role?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "The fictional client is Margaux Delaporte, who is the VP of Commerce at Northbank Retail.",
-    "sources": [
-      "Reframe Project Brief and Task Plan.pdf",
-      "Reframe Project Brief and Task Plan.pdf",
-      "suivi_candidatures_stage.xlsx"
-    ],
-    "elapsed_s": 41.64937250000003
-  },
-  {
-    "id": 3,
-    "question": "What are the five decisions that cannot be handed to the AI?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "According to [Reframe Project Brief and Task Plan.pdf p.1], the five decisions that cannot be handed to the AI are:\n\n1. The starting product.\n2. The priority target segment.\n3. Turning a feature into a benefit.\n4. The coherence of the 4Ps and the pricing call.\n5. The critical curation of what the AI produces.",
-    "sources": [
-      "Reframe Project Brief and Task Plan.pdf",
-      "Reframe Project Brief and Task Plan.pdf",
-      "CodeWash_Defense_EN.pptx"
-    ],
-    "elapsed_s": 29.556746700000076
-  },
-  {
-    "id": 4,
-    "question": "What does the ground rules section say about reusing real brands?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "According to the context, the ground rules section states that \"Never reuse a real brand's logos, photos or copy. Regenerate every visual. Rename the offer if it helps.\"",
-    "sources": [
-      "Reframe Project Brief and Task Plan.pdf",
-      "CodeWash_Defense_EN.pptx",
-      "Reframe Project Brief and Task Plan.pdf"
-    ],
-    "elapsed_s": 14.61008159999983
-  },
-  {
-    "id": 5,
-    "question": "What is diagram_lexdiv.py about?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "It's a Python script that generates a visual pipeline diagram showing how lexical diversity is computed and saves it as a PNG image.",
-    "sources": [
-      "diagram_lexdiv_docs.docx",
-      "diagram_lexdiv_docs.docx",
-      "diagram_lexdiv_docs.docx"
-    ],
-    "elapsed_s": 19.974079300001904
-  },
-  {
-    "id": 6,
-    "question": "What Python script is referenced in diagram_lexdiv_docs.docx and what does it do?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "The Python script referenced in diagram_lexdiv_docs.docx is named \"diagram_lexdiv.py\". According to the usage section, it generates a visual pipeline diagram showing how lexical diversity is computed and saves it as a PNG image.",
-    "sources": [
-      "diagram_lexdiv_docs.docx",
-      "diagram_lexdiv_docs.docx",
-      "diagram_lexdiv_docs.docx"
-    ],
-    "elapsed_s": 19.467912399999477
-  },
-  {
-    "id": 7,
-    "question": "Which company did I apply to for an AI Intern role?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "You applied to Ubwiru for an AI Intern role.",
-    "sources": [
-      "suivi_candidatures_stage.xlsx",
-      "Reframe Project Brief and Task Plan.pdf",
-      "Reframe Project Brief and Task Plan.pdf"
-    ],
-    "elapsed_s": 6.777914800000872
-  },
-  {
-    "id": 8,
-    "question": "What is the status of the Google SWE Intern application?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "According to the context, the status of the Google SWE Intern application is \"Rejet\u00e9\" (Rejected).",
-    "sources": [
-      "suivi_candidatures_stage.xlsx",
-      "CodeWash_Defense_EN.pptx",
-      "CodeWash_Defense_EN.pptx"
-    ],
-    "elapsed_s": 9.482014199998957
-  },
-  {
-    "id": 9,
-    "question": "What is CodeWash_Defense_EN.pptx about?",
-    "in_docs": true,
-    "passed": true,
-    "refused": false,
-    "correct_source": true,
-    "reason": "",
-    "answer": "CodeWash appears to be a project aimed at refactoring and improving an existing educational RPG game. The goal is to reduce technical debt, add new features, and enhance the overall maintainability of the code.",
-    "sources": [
-      "CodeWash_Defense_EN.pptx",
-      "CodeWash_Defense_EN.pptx",
-      "CodeWash_Defense_EN.pptx"
-    ],
-    "elapsed_s": 31.53960079999888
-  },
-  {
-    "id": 10,
     "question": "What is the title of the CodeWash defense presentation?",
     "in_docs": true,
     "passed": true,
@@ -154,10 +10,144 @@
     "answer": "The title of the CodeWash defense presentation is \"CODEWASH\".",
     "sources": [
       "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 44.652356000005966
+  },
+  {
+    "id": 2,
+    "question": "Who are the people mentioned in the project organization?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, the people mentioned in the project organization are:\n\n1. Loane\n2. Rugema",
+    "sources": [
       "CodeWash_Defense_EN.pptx",
       "CodeWash_Defense_EN.pptx"
     ],
-    "elapsed_s": 19.907348300002923
+    "elapsed_s": 26.344469900010154
+  },
+  {
+    "id": 3,
+    "question": "What tools were used for technical debt analysis?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, the tools used for technical debt analysis are:\n\n1. CLOC\n2. ESLint\n3. JSCPD\n4. Madge (dependency graph).\n\nThese tools were used to analyze the codebase and identify areas of technical debt.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 36.68125580000924
+  },
+  {
+    "id": 4,
+    "question": "What technologies are used in the architecture?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "The technologies used in the architecture are React, Electron, JavaScript, Vite, and Tailwind CSS.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 23.076162300014403
+  },
+  {
+    "id": 5,
+    "question": "What is Mission Trivia?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "Mission Trivia is a new mini-game that includes multiple-choice questions, score and feedback, and network error handling, using the Open Trivia Database API.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 23.89853510001558
+  },
+  {
+    "id": 6,
+    "question": "Which company did I apply to for an AI Intern role?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "You applied to Ubwiru for an AI Intern role.",
+    "sources": [
+      "suivi_candidatures_stage.xlsx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 32.05948409999837
+  },
+  {
+    "id": 7,
+    "question": "What is the status of the Google SWE Intern application?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the document, the status of the Google SWE Intern application is \"Rejet\u00e9\" (Rejected).",
+    "sources": [
+      "suivi_candidatures_stage.xlsx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 17.030274800024927
+  },
+  {
+    "id": 8,
+    "question": "Which companies did I apply to?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "You applied to Ubwiru, Google, and Meta.",
+    "sources": [
+      "suivi_candidatures_stage.xlsx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 13.12243740001577
+  },
+  {
+    "id": 9,
+    "question": "How many junk files were removed from the project?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, 375 junk files were removed from the project.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 18.27505860000383
+  },
+  {
+    "id": 10,
+    "question": "How many tests are passing in the results?",
+    "in_docs": true,
+    "passed": true,
+    "refused": false,
+    "correct_source": true,
+    "reason": "",
+    "answer": "According to the context, 199 tests are passing.",
+    "sources": [
+      "CodeWash_Defense_EN.pptx",
+      "CodeWash_Defense_EN.pptx"
+    ],
+    "elapsed_s": 19.240125000011176
   },
   {
     "id": 11,
@@ -169,11 +159,10 @@
     "reason": "",
     "answer": "I could not find that in the documents. Try rephrasing your question or using different keywords.",
     "sources": [
-      "diagram_lexdiv_docs.docx",
-      "Reframe Project Brief and Task Plan.pdf",
-      "suivi_candidatures_stage.xlsx"
+      "suivi_candidatures_stage.xlsx",
+      "CodeWash_Defense_EN.pptx"
     ],
-    "elapsed_s": 42.153187899999466
+    "elapsed_s": 17.79380119999405
   },
   {
     "id": 12,
@@ -183,12 +172,11 @@
     "refused": true,
     "correct_source": false,
     "reason": "",
-    "answer": "I could not find that in the documents. Try rephrasing your question or using different keywords.",
+    "answer": "I couldn't find any information about total revenue for Q4 2024 in the provided context. The context appears to be related to a project or documentation for CodeWash Defense, and it doesn't mention any financial data or revenue figures. Try rephrasing your question or using different keywords to find the relevant information.",
     "sources": [
       "CodeWash_Defense_EN.pptx",
-      "CodeWash_Defense_EN.pptx",
-      "suivi_candidatures_stage.xlsx"
+      "CodeWash_Defense_EN.pptx"
     ],
-    "elapsed_s": 37.008942399999796
+    "elapsed_s": 33.39315699998406
   }
 ]

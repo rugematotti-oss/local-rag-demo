@@ -1,5 +1,9 @@
 import time
+from pathlib import Path
+from string import Template
+
 import streamlit as st
+
 from config import DATA_DIR, CHUNK_SIZE, CHUNK_OVERLAP
 from src.ingest import load_documents
 from src.chunking import chunk_documents
@@ -7,9 +11,12 @@ from src import store
 from src.rag import answer
 from src.i18n import get_language, list_languages
 
+ROOT = Path(__file__).resolve().parent
+LOGO_PATH = ROOT / "assets" / "ubwiru_logo.png"
+
 st.set_page_config(
-    page_title="Ask your documents",
-    page_icon="💬",
+    page_title="UBWIRU AI — Local Document Assistant",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "💬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -26,29 +33,159 @@ for key, default in [
         st.session_state[key] = default
 
 
-# ---------- THEME CSS ----------
-THEMES = {
-    "dark": """
-        .stApp { background-color: #0e1117; color: #fafafa; }
-        [data-testid="stSidebar"] { background-color: #161b22; }
-        [data-testid="stChatMessage"] { background-color: #1e232b; border-radius: 12px; padding: 12px; }
-        .stChatInput textarea { background-color: #161b22 !important; color: #fafafa !important; }
-        h1, h2, h3 { color: #fafafa !important; }
-        .stCaption { color: #8b949e !important; }
-    """,
-    "light": """
-        .stApp { background-color: #ffffff; color: #1a1a1a; }
-        [data-testid="stSidebar"] { background-color: #f6f8fa; }
-        [data-testid="stChatMessage"] { background-color: #f0f2f6; border-radius: 12px; padding: 12px; }
-        .stChatInput textarea { background-color: #ffffff !important; color: #1a1a1a !important; }
-        h1, h2, h3 { color: #1a1a1a !important; }
-        .stCaption { color: #57606a !important; }
-    """,
+# ---------------- THEME / BRAND COLORS ----------------
+PALETTES = {
+    "dark": {
+        "bg": "radial-gradient(circle at 12% 0%, #0C2A40 0%, #061420 48%, #04101A 100%)",
+        "sidebar": "#05121E",
+        "surface": "#0B2033",
+        "border": "rgba(201, 162, 75, 0.38)",
+        "gold": "#D4AF5F",
+        "gold_soft": "#E2BE72",
+        "cyan": "#38D6F5",
+        "text": "#E6EDF3",
+        "muted": "#8FB3C9",
+        "btn_text": "#061420",
+    },
+    "light": {
+        "bg": "linear-gradient(165deg, #F7F5EF 0%, #EEF4F7 55%, #F6F1E4 100%)",
+        "sidebar": "#F1F5F8",
+        "surface": "#FFFFFF",
+        "border": "rgba(154, 118, 40, 0.35)",
+        "gold": "#9A7628",
+        "gold_soft": "#7C5E1E",
+        "cyan": "#0B7285",
+        "text": "#0A1F33",
+        "muted": "#52687A",
+        "btn_text": "#FFFFFF",
+    },
 }
-st.markdown(f"<style>{THEMES[st.session_state.theme]}</style>", unsafe_allow_html=True)
+
+CSS_TEMPLATE = Template("""
+<style>
+/* App background */
+.stApp {
+    background: $bg !important;
+    color: $text !important;
+}
+[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: $sidebar !important;
+    border-right: 1px solid $border !important;
+}
+[data-testid="stSidebar"] * {
+    color: $text;
+}
+
+/* Headings & captions */
+h1, h2, h3 {
+    color: $gold_soft !important;
+    letter-spacing: -0.015em;
+}
+.stCaption, [data-testid="stCaptionContainer"], small {
+    color: $muted !important;
+}
+
+/* Labels */
+label, .stSelectbox label, .stFileUploader label, .stRadio label {
+    color: $text !important;
+}
+
+/* Buttons */
+div.stButton > button {
+    background: $gold !important;
+    color: $btn_text !important;
+    border: 1px solid $gold !important;
+    font-weight: 650 !important;
+    border-radius: 8px !important;
+    transition: all 0.15s ease;
+}
+div.stButton > button:hover {
+    background: $cyan !important;
+    color: #04101A !important;
+    border-color: $cyan !important;
+}
+div.stButton > button:disabled {
+    opacity: 0.4 !important;
+}
+
+/* Inputs, selects, uploader */
+[data-baseweb="select"] > div,
+.stTextInput input,
+.stFileUploader section {
+    background: $surface !important;
+    border-color: $border !important;
+    color: $text !important;
+}
+[data-baseweb="popover"], [role="listbox"] {
+    background: $surface !important;
+    color: $text !important;
+}
+[role="option"] {
+    color: $text !important;
+}
+
+/* Chat input bar */
+[data-testid="stChatInput"] {
+    background: $surface !important;
+    border: 1px solid $border !important;
+    border-radius: 10px !important;
+}
+[data-testid="stChatInput"] textarea {
+    background: transparent !important;
+    color: $text !important;
+}
+
+/* Dividers */
+hr {
+    border-color: $border !important;
+}
+
+/* Expandables */
+[data-testid="stExpander"] {
+    border: 1px solid $border !important;
+    background: $surface !important;
+}
+
+/* ---- Chat alignment: user right, assistant left (no colored bubble boxes) ---- */
+[class*="st-key-msg_user"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+}
+[class*="st-key-msg_user"] > div {
+    width: fit-content !important;
+    max-width: 78% !important;
+    text-align: right !important;
+}
+[class*="st-key-msg_user"] .stMarkdown {
+    color: $text !important;
+}
+
+[class*="st-key-msg_assistant"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+}
+[class*="st-key-msg_assistant"] > div {
+    width: fit-content !important;
+    max-width: 78% !important;
+}
+[class*="st-key-msg_assistant"] .stMarkdown {
+    color: $text !important;
+}
+</style>
+""")
+
+palette = PALETTES[st.session_state.theme]
+st.markdown(CSS_TEMPLATE.safe_substitute(palette), unsafe_allow_html=True)
 
 
-# ---------- OLLAMA HEALTH ----------
+# ---------------- OLLAMA HEALTH ----------------
 def check_ollama():
     try:
         import ollama
@@ -64,17 +201,20 @@ if st.session_state.ollama_ok is None:
     st.session_state.ollama_err = err
 
 if not st.session_state.ollama_ok:
-    st.error("⚠️  Ollama is not running. Start it, then reload.")
+    st.error("⚠️  Ollama is not running. Start it with `ollama serve` or the desktop app, then reload.")
     st.code(st.session_state.ollama_err, language="text")
     st.stop()
 
 
-# ---------- MODEL AVAILABILITY ----------
+# ---------------- MODEL LIST ----------------
 def available_models():
     try:
         import ollama
-        return [m["name"].split(":")[0] + ":" + m["name"].split(":")[1] if ":" in m["name"] else m["name"]
-                for m in ollama.list().get("models", [])]
+        return [
+            m["name"].split(":")[0] + ":" + m["name"].split(":")[1]
+            if ":" in m["name"] else m["name"]
+            for m in ollama.list().get("models", [])
+        ]
     except Exception:
         return []
 
@@ -84,16 +224,26 @@ MODEL_CHOICES = ["llama3.2:1b", "llama3.2:3b", "qwen2.5:7b"]
 INSTALLED_CHOICES = [m for m in MODEL_CHOICES if any(m in a for a in AVAILABLE)]
 
 
-# ---------- HEADER ----------
-st.title("💬 Ask your documents")
-st.caption("Fully offline. Your documents never leave your machine.")
+# ---------------- HEADER ----------------
+st.title("UBWIRU AI · Local Document Assistant")
+st.caption("Unleashing Global Potential · Fully offline · Your documents never leave this machine.")
 
 
-# ---------- SIDEBAR ----------
+# ---------------- SIDEBAR ----------------
 with st.sidebar:
+    if LOGO_PATH.exists():
+        st.image(str(LOGO_PATH), use_container_width=True)
+    else:
+        st.markdown("### UBWIRU AI")
+    st.markdown(
+        "<div style='text-align:center; font-size:0.72rem; letter-spacing:0.16em; "
+        f"color:{palette['muted']}; margin-top:-4px; margin-bottom:14px;'>"
+        "UNLEASHING GLOBAL POTENTIAL</div>",
+        unsafe_allow_html=True,
+    )
+
     st.header("⚙️  Settings")
 
-    # Theme toggle
     theme_choice = st.radio(
         "Theme",
         options=["dark", "light"],
@@ -105,7 +255,6 @@ with st.sidebar:
         st.session_state.theme = theme_choice
         st.rerun()
 
-    # Language
     codes = [c for c, _ in list_languages()]
     names = dict(list_languages())
     chosen_lang = st.selectbox(
@@ -119,13 +268,12 @@ with st.sidebar:
         st.session_state.history = []
         st.rerun()
 
-    # Model
     if INSTALLED_CHOICES:
         chosen_model = st.selectbox(
             "Model",
             options=INSTALLED_CHOICES,
             index=INSTALLED_CHOICES.index(st.session_state.model)
-                  if st.session_state.model in INSTALLED_CHOICES else 0,
+            if st.session_state.model in INSTALLED_CHOICES else 0,
         )
         if chosen_model != st.session_state.model:
             st.session_state.model = chosen_model
@@ -182,7 +330,6 @@ with st.sidebar:
         st.success(f"Ready — {store.count()} chunks indexed.")
         st.rerun()
 
-    # Query scope picker
     if store.count() > 0:
         st.divider()
         sources = store.list_sources()
@@ -206,7 +353,7 @@ with st.sidebar:
         st.rerun()
 
 
-# ---------- MAIN CHAT ----------
+# ---------------- MAIN CHAT ----------------
 if store.count() == 0:
     st.info("👈 Upload documents and click **Ingest** to start.")
     st.stop()
@@ -214,29 +361,28 @@ if store.count() == 0:
 if st.session_state.source_filter:
     st.markdown(f"🔎 *Searching in: `{st.session_state.source_filter}`*")
 
-# render history
-for msg in st.session_state.history:
-    with st.chat_message(msg["role"]):
-        st.write(msg["content"])
 
-# input
+def _bubble(role: str, content: str, suffix):
+    with st.container(key=f"msg_{role}_{suffix}"):
+        st.markdown(content)
+
+
+for i, msg in enumerate(st.session_state.history):
+    _bubble(msg["role"], msg["content"], i)
+
 question = st.chat_input("Ask a question about your documents...")
 if question:
-    with st.chat_message("user"):
-        st.write(question)
-
-    with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
-            result = answer(
-                question,
-                st.session_state.history,
-                language=st.session_state.lang,
-                source_filter=st.session_state.source_filter,
-            )
-        st.write(result["answer"])
-
-        if result.get("refused"):
-            st.caption("_The answer wasn't found in your documents. Try rephrasing._")
+    _bubble("user", question, "live")
+    with st.spinner("Thinking..."):
+        result = answer(
+            question,
+            st.session_state.history,
+            language=st.session_state.lang,
+            source_filter=st.session_state.source_filter,
+        )
+    _bubble("assistant", result["answer"], "live")
+    if result.get("refused"):
+        st.caption("_The answer wasn't found in your documents. Try rephrasing._")
 
     st.session_state.history.append({"role": "user", "content": question})
     st.session_state.history.append({"role": "assistant", "content": result["answer"]})

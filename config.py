@@ -9,7 +9,7 @@ EMBED_MODEL = "nomic-embed-text"
 
 CHUNK_SIZE = 800     
 CHUNK_OVERLAP = 150  
-TOP_K = 3 
+TOP_K = 2 
 COLLECTION_NAME = "documents"
 MAX_OUTPUT_TOKENS = 80
 MAX_HISTORY_MESSAGES = 4
