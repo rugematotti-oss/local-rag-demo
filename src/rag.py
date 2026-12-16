@@ -39,7 +39,7 @@ def _is_refusal(answer_text: str) -> bool:
     low = answer_text.lower()
     return any(r.lower() in low for r in all_refusals())
 
-def answer(question: str, history=None, language: str = "en", source_filter: str | None = None):
+def answer(question: str, history=None, language: str = "en", source_filter: str | None = None, model: str | None = None):
     lang = get_language(language)
     t0 = time.perf_counter()
 
@@ -80,9 +80,9 @@ def answer(question: str, history=None, language: str = "en", source_filter: str
     messages.append({"role": "user", "content": user_prompt})
 
     response = ollama.chat(
-        model=LLM_MODEL,
+        model=model or LLM_MODEL,
         messages=messages,
-        options={"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS},
+        options={"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS, "num_ctx": 2048},
         keep_alive="30m",
     )
     t2 = time.perf_counter()

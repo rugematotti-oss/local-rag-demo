@@ -301,6 +301,7 @@ if question:
             st.session_state.history,
             language=st.session_state.lang,
             source_filter=st.session_state.source_filter,
+            model=st.session_state.model,
         )
     _bubble("assistant", result["answer"], "live")
     if result.get("refused"):
