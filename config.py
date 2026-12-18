@@ -13,3 +13,11 @@ TOP_K = 2
 COLLECTION_NAME = "documents"
 MAX_OUTPUT_TOKENS = 80
 MAX_HISTORY_MESSAGES = 4
+# --- Fast mode: 0.5B model, small prompt, no history ---
+FAST_MODEL = "qwen2.5:0.5b"
+FAST_TOP_K = 1
+FAST_MAX_OUTPUT_TOKENS = 64
+FAST_NUM_CTX = 1024
+FAST_NUM_BATCH = 1024
+FAST_CHUNK_CHARS = 600      # trim each retrieved chunk in fast mode
+NUM_THREAD = None           # optional: set to physical cores, e.g. 4

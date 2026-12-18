@@ -1,11 +1,24 @@
 import re
 import time
+
 import ollama
-from config import LLM_MODEL, TOP_K, MAX_OUTPUT_TOKENS, MAX_HISTORY_MESSAGES
+import config
+
 from src.store import query
 from src.i18n import get_language, all_refusals
 
-REFUSAL = "I could not find that in the documents."
+LLM_MODEL = getattr(config, "LLM_MODEL", "llama3.2:3b")
+TOP_K = getattr(config, "TOP_K", 2)
+MAX_OUTPUT_TOKENS = getattr(config, "MAX_OUTPUT_TOKENS", 80)
+MAX_HISTORY_MESSAGES = getattr(config, "MAX_HISTORY_MESSAGES", 2)
+
+FAST_MODEL = getattr(config, "FAST_MODEL", "qwen2.5:0.5b")
+FAST_TOP_K = getattr(config, "FAST_TOP_K", 1)
+FAST_MAX_OUTPUT_TOKENS = getattr(config, "FAST_MAX_OUTPUT_TOKENS", 64)
+FAST_NUM_CTX = getattr(config, "FAST_NUM_CTX", 1024)
+FAST_NUM_BATCH = getattr(config, "FAST_NUM_BATCH", 1024)
+FAST_CHUNK_CHARS = getattr(config, "FAST_CHUNK_CHARS", 600)
+NUM_THREAD = getattr(config, "NUM_THREAD", None)
 
 BASE_SYSTEM_PROMPT = (
     "You are a helpful assistant answering questions about the user's documents. "
@@ -18,8 +31,17 @@ BASE_SYSTEM_PROMPT = (
     "Never invent page numbers, filenames, or facts."
 )
 
+FAST_SYSTEM_PROMPT = (
+    "You answer questions about the user's documents using ONLY the context below. "
+    "Each block starts with [filename p.N]. Cite the bracket you used. "
+    "If asked whether a person, product or item is mentioned, check lists and rosters carefully. "
+    "If the answer is not in the context, reply exactly: '{refusal}' followed by one short "
+    "sentence suggesting the user rephrase. "
+    "Use 1-2 sentences. Never invent page numbers, filenames or facts. {instruction}"
+)
 
-def _build_system_prompt(lang: dict) -> str:
+
+def _build_system_prompt(lang):
     return (
         BASE_SYSTEM_PROMPT
         + " If the answer is genuinely not in the context, reply with exactly: "
@@ -29,60 +51,97 @@ def _build_system_prompt(lang: dict) -> str:
     )
 
 
+def _build_fast_system_prompt(lang):
+    return FAST_SYSTEM_PROMPT.format(
+        refusal=lang["refusal"],
+        instruction=lang["instruction"],
+    )
+
+
+def _is_refusal(answer_text):
+    low = answer_text.lower()
+    return any(r.lower() in low for r in all_refusals())
+
+
 def _verify_citations(answer_text, hits):
     real_pages = {h["page"] for h in hits}
     cited = {int(n) for n in re.findall(r"p\.(\d+)", answer_text)}
     return answer_text, sorted(cited - real_pages)
 
 
-def _is_refusal(answer_text: str) -> bool:
-    low = answer_text.lower()
-    return any(r.lower() in low for r in all_refusals())
-
-def answer(question: str, history=None, language: str = "en", source_filter: str | None = None, model: str | None = None):
+def answer(
+    question,
+    history=None,
+    language="en",
+    source_filter=None,
+    model=None,
+    fast=False,
+):
     lang = get_language(language)
-    t0 = time.perf_counter()
+    use_model = FAST_MODEL if fast else (model or LLM_MODEL)
+    k = FAST_TOP_K if fast else TOP_K
 
-    hits = query(question, TOP_K, source_filter=source_filter)
+    t0 = time.perf_counter()
+    hits = query(question, k, source_filter=source_filter)
     t1 = time.perf_counter()
 
     if not hits:
-        if source_filter:
-            return {
-                "answer": lang["refusal"],
-                "sources": [],
-                "fake_citations": [],
-                "refused": True,
-                "language": language,
-                "timings": {"retrieval_ms": (t1 - t0) * 1000, "generation_ms": 0,
-                            "total_ms": (t1 - t0) * 1000, "prompt_tokens": 0,
-                            "gen_tokens": 0, "prompt_ms": 0, "gen_only_ms": 0,
-                            "tokens_per_sec": 0},
-            }
         return {
-            "answer": "No documents ingested yet.",
+            "answer": lang["refusal"],
             "sources": [],
             "fake_citations": [],
-            "refused": False,
+            "refused": True,
             "language": language,
-            "timings": {"retrieval_ms": (t1 - t0) * 1000, "generation_ms": 0,
-                        "total_ms": (t1 - t0) * 1000, "prompt_tokens": 0,
-                        "gen_tokens": 0, "prompt_ms": 0, "gen_only_ms": 0,
-                        "tokens_per_sec": 0},
+            "timings": {
+                "retrieval_ms": (t1 - t0) * 1000,
+                "generation_ms": 0,
+                "total_ms": (t1 - t0) * 1000,
+                "prompt_tokens": 0,
+                "gen_tokens": 0,
+                "prompt_ms": 0,
+                "gen_only_ms": 0,
+                "tokens_per_sec": 0,
+            },
         }
 
-    context = "\n\n".join(f"[{h['source']} p.{h['page']}]\n{h['text']}" for h in hits)
+    if fast:
+        context = "\n\n".join(
+            f"[{h['source']} p.{h['page']}]\n{h['text'][:FAST_CHUNK_CHARS]}"
+            for h in hits
+        )
+    else:
+        context = "\n\n".join(
+            f"[{h['source']} p.{h['page']}]\n{h['text']}"
+            for h in hits
+        )
+
     user_prompt = f"Context:\n{context}\n\nQuestion: {question}"
 
-    messages = [{"role": "system", "content": _build_system_prompt(lang)}]
-    if history:
-        messages.extend(history[-MAX_HISTORY_MESSAGES:])
-    messages.append({"role": "user", "content": user_prompt})
+    if fast:
+        messages = [
+            {"role": "system", "content": _build_fast_system_prompt(lang)},
+            {"role": "user", "content": user_prompt},
+        ]
+    else:
+        messages = [{"role": "system", "content": _build_system_prompt(lang)}]
+        if history:
+            messages.extend(history[-MAX_HISTORY_MESSAGES:])
+        messages.append({"role": "user", "content": user_prompt})
+
+    options = {
+        "temperature": 0,
+        "num_predict": FAST_MAX_OUTPUT_TOKENS if fast else MAX_OUTPUT_TOKENS,
+    }
+    if fast:
+        options["num_ctx"] = FAST_NUM_CTX
+        options["num_batch"] = FAST_NUM_BATCH
+        if NUM_THREAD:
+            options["num_thread"] = int(NUM_THREAD)
 
     response = ollama.chat(
-        model=model or LLM_MODEL,
+        model=use_model,
         messages=messages,
-        options={"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS, "num_ctx": 2048},
+        options=options,
         keep_alive="30m",
     )
     t2 = time.perf_counter()
@@ -105,5 +164,11 @@ def answer(question: str, history=None, language: str = "en", source_filter: str
         "gen_only_ms": gen_ns / 1e6,
         "tokens_per_sec": (gen_tokens / (gen_ns / 1e9)) if gen_ns else 0,
     }
-    return {"answer": answer_text, "sources": hits, "fake_citations": fake,
-            "refused": refused, "language": language, "timings": timings}
+    return {
+        "answer": answer_text,
+        "sources": hits,
+        "fake_citations": fake,
+        "refused": refused,
+        "language": language,
+        "timings": timings,
+    }

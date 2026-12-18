@@ -61,6 +61,10 @@ LANGUAGES = {
             "language_changed": "Language set to {name}.",
             "fake_citation": "⚠️  fake page citations: {pages}",
             "no_answer_tag": "  [no answer in docs]",
+            "fast_mode_label": "Fast mode (0.5B, ~5s)",
+            "fast_mode_help": "Uses qwen2.5:0.5b, one chunk, no history — much faster, lower accuracy.",
+            "fast_mode_note": "Fast mode: lower accuracy, no chat history.",
+        
         },
     },
     "fr": {
@@ -111,6 +115,10 @@ LANGUAGES = {
             "language_changed": "Langue définie sur {name}.",
             "fake_citation": "⚠️  citations de page fausses : {pages}",
             "no_answer_tag": "  [pas de réponse dans les docs]",
+            "fast_mode_label": "Fast mode (0.5B, ~5s)",
+            "fast_mode_help": "Uses qwen2.5:0.5b, one chunk, no history — much faster, lower accuracy.",
+            "fast_mode_note": "Fast mode: lower accuracy, no chat history.",
+        
         },
     },
 }
