@@ -20,8 +20,20 @@ def chunk_text_fixed(text: str, size: int, overlap: int) -> list[str]:
 
 
 def _split_long_paragraph(p: str, size: int) -> list[str]:
-    """Split an over-long paragraph on sentence boundaries."""
-    sentences = re.split(r"(?<=[.!?])\s+", p)
+    """Split an over-long paragraph on line, then sentence, then word boundaries.
+
+    Tables have no sentence breaks: without the word fallback one table becomes
+    a single huge chunk, and the LLM has to read all of it on every question.
+    """
+    sentences = []
+    for s in re.split(r"\n+|(?<=[.!?])\s+", p):
+        while len(s) > size:
+            cut = s.rfind(" ", 0, size)
+            cut = cut if cut > 0 else size
+            sentences.append(s[:cut])
+            s = s[cut:].strip()
+        if s:
+            sentences.append(s)
     out, buf = [], ""
     for s in sentences:
         if len(buf) + len(s) + 1 <= size:

@@ -2,9 +2,9 @@
 
 A fully offline RAG (Retrieval-Augmented Generation) app: drop in business
 documents (PDF, Word, Excel, PowerPoint, TXT, MD), ask questions in plain
-language, and get answers grounded in those documents — with the source file
-and page shown for every answer, and an explicit refusal when the answer is
-not in the documents.
+language, and get answers grounded in those documents, with an explicit refusal
+when the answer is not in them. The dev app also shows the source file and page
+behind every answer.
 
 Runs entirely on one computer. No cloud, no API keys, no data leaves the
 machine after setup.
@@ -20,16 +20,19 @@ files to a cloud LLM is a non-starter. This runs on the user's own hardware —
 model inference (Ollama), embeddings (nomic-embed-text), and the vector store
 (Chroma) all stay local.
 
-The trade-off is speed: CPU-only inference takes ~20–60 s per answer. On a
-machine with a GPU (including Apple Silicon Macs via Ollama's Metal backend),
-the same pipeline runs at ~2–5 s.
+The trade-off is speed. On my own PC (CPU only, model already loaded), answers
+average ~6.5 s, with the first word on screen after ~4.6 s. Expect slower on a
+cold start, on battery, or with other apps using the CPU. A GPU should be
+faster, but I have not measured it.
 
 ---
 
 ## What it does
 
 - **Formats**: PDF, DOCX, XLSX, PPTX, TXT, MD
-- **Cited answers**: every answer shows the source file and page / slide / sheet
+- **Traceable answers**: the dev app shows the source file and page / slide /
+  sheet behind every answer
+- **Streaming**: words appear as they are generated
 - **Refusals**: if the answer isn't in the documents, the model says so and
   suggests rephrasing
 - **Conversational**: multi-turn chat with memory
@@ -37,15 +40,16 @@ the same pipeline runs at ~2–5 s.
 - **Fully offline**: Ollama + Chroma, no network after setup
 - **Two UIs**: clean client app (no sources, theme toggle, model picker) and
   dev app (sources + timings visible)
-- **One-click launch**: auto-bootstraps venv, dependencies, Ollama, and models
-- **Desktop only** — Windows, macOS, Linux (see "Platform support" below)
+- **Launchers**: double-click start on Windows (after a one-time setup) and
+  macOS (sets everything up by itself)
+- **Desktop only** — Windows, macOS, Linux (see "Installation & Run" below)
 
 ---
 
 ## Results
 
-Evaluated with a 12-question test set (10 in-document across PDF / XLSX / PPTX,
-2 not-in-document):
+Evaluated with a 12-question test set (7 on a PPTX, 3 on an XLSX,
+2 not in any document). PDF, DOCX, TXT and MD are supported but not in this eval:
 
 | Metric | Score |
 |--------|-------|
@@ -53,8 +57,29 @@ Evaluated with a 12-question test set (10 in-document across PDF / XLSX / PPTX,
 | In-document | 10 / 10 |
 | Not-in-document (refusals) | 2 / 2 |
 
-Reproduce: `python eval/run_eval.py` (after ingesting your own test files into
-`data/`). Full per-question results: `eval/results.json`.
+Same run, `llama3.2:3b`, CPU only, model already loaded:
+
+| Timing | Seconds |
+|--------|---------|
+| Average per answer | **6.5** |
+| First word (average) | 4.6 |
+| Slowest answer | 8.1 |
+
+This is a small test set that I wrote on my own documents and tuned against. It
+shows the pipeline works; it does not predict accuracy on your files.
+
+The questions and results are not in the repo because they refer to personal
+documents. To run the eval on your files, ingest them, create
+`eval/questions.json` in this format, then run `python eval/run_eval.py`:
+
+```json
+[
+  {"id": 1, "question": "What is the invoice total?", "source": "invoice.pdf",
+   "expected": "1200", "in_docs": true, "format": "pdf"},
+  {"id": 2, "question": "Who is the CEO?", "source": null,
+   "expected": "refusal", "in_docs": false, "format": null}
+]
+```
 
 ### What the eval caught
 
@@ -69,6 +94,8 @@ Reproduce: `python eval/run_eval.py` (after ingesting your own test files into
 - **Chunk dilution**: fixed-size chunking with `" ".join(text.split())`
   destroyed paragraph boundaries; every retrieval distance was 0.55+.
   Replaced with paragraph-aware chunking, distances dropped to 0.24–0.45.
+- **The smaller model was not worth it**: `llama3.2:1b` was only ~13% faster
+  than 3b here, but scored 7/12 and stated false facts. Kept 3b.
 
 ---
 
@@ -78,21 +105,29 @@ Reproduce: `python eval/run_eval.py` (after ingesting your own test files into
 
 - **Python 3.10+** — [python.org/downloads](https://python.org/downloads) (tested on 3.14)
 - **Ollama** — [ollama.com/download](https://ollama.com/download)
-  (the launcher starts the server for you if it isn't running)
+  (the launchers start the server for you if it isn't running)
 - **~8 GB RAM free**
 
 ---
 
 ### Windows
 
+**First time only:**
+
 1. On the GitHub page: **Code → Download ZIP** → extract the folder
-2. Open the folder in Windows Explorer
-3. Double-click **`launch_client.bat`** (client app, port 8501)
-   or **`launch_dev.bat`** (dev app with sources + timings, port 8502)
-4. First run does setup automatically: creates `.venv`, installs dependencies,
-   starts Ollama, pulls `llama3.2:3b` and `nomic-embed-text` if missing
-   (takes a few minutes), then opens the app in your browser
-5. Subsequent runs: ~3 seconds
+2. Open the folder in Windows Explorer, type `cmd` in the address bar, press Enter
+3. Run:
+   ```bat
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ollama pull llama3.2:3b
+   ollama pull nomic-embed-text
+   ```
+
+**Every time after that:** double-click **`launch_client.bat`** (client app,
+port 8501) or **`launch_dev.bat`** (dev app with sources + timings, port 8502).
+It starts Ollama if needed and opens the app in your browser.
 
 > If Windows asks "How do you want to open this file?" → choose
 > **Windows Command Processor**.
@@ -105,17 +140,18 @@ Reproduce: `python eval/run_eval.py` (after ingesting your own test files into
 2. The first time, macOS will refuse to run `.command` files downloaded from
    the internet. Open **Terminal**, `cd` into the folder, and run:
    ```bash
-   chmod +x launch_client.command launch_dev.command
+   chmod +x launch_client.command
    ```
 3. Double-click **`launch_client.command`** (client app, port 8501)
-   or **`launch_dev.command`** (dev app, port 8502)
 4. If macOS Gatekeeper says *"cannot be opened because it is from an
    unidentified developer"* → right-click the file → **Open** → **Open** again
-5. First run: same automatic setup as Windows (venv, deps, Ollama, models)
-6. Subsequent runs: ~3 seconds
+5. The first run sets everything up by itself (venv, dependencies, models) and
+   takes a few minutes. Ollama must already be installed.
 
-> Apple Silicon note: Ollama uses the Metal GPU automatically, so answers
-> arrive in ~2–5 s on M-series Macs. This is much faster than CPU-only Windows.
+For the dev app, use the manual commands below: `streamlit run app.py --server.port 8502`.
+
+> Ollama uses the Metal GPU on Apple Silicon, so it should be faster than a
+> CPU-only PC. Not tested: I developed this on Windows.
 
 ---
 
@@ -170,7 +206,7 @@ ollama pull llama3.2:3b
 ollama pull nomic-embed-text
 
 streamlit run client_app.py            # client app (port 8501)
-streamlit run app.py                   # dev app (port 8502)
+streamlit run app.py --server.port 8502   # dev app (port 8502)
 ```
 
 ---
@@ -195,12 +231,13 @@ files:
 1. Upload 1–2 documents you know well
 2. Click **Ingest**
 3. Ask 3 questions you know the answers to → each answer should cite the
-   right file / page
+   right file / page (use the dev app to see sources)
 4. Ask 1 question that is **NOT** in the document → it should refuse
 
 **If all 4 behave correctly**, retrieval works for your documents too.
 
-Files that produce 0 chunks (the app will warn you):
+Files that produce 0 chunks (they are skipped without a warning, so check the
+chunk count after ingesting):
 - Scanned PDFs (image-only, no text layer) — no OCR in this version
 - Empty Excel templates (header row only)
 - Files with only images or diagrams
@@ -229,8 +266,8 @@ data/  →  load_documents()  →  chunk_documents()  →  embed (nomic-embed-te
 | `client_app.py` | Client UI — clean, no sources, theme toggle, model picker, file scope filter. |
 | `ask_cli.py` | Terminal chat. |
 | `launch_client.bat` / `launch_dev.bat` | Windows double-click launchers. |
-| `launch_client.command` / `launch_dev.command` | macOS double-click launchers. |
-| `eval/run_eval.py` | Automated eval over `eval/questions.json`. |
+| `launch_client.command` | macOS double-click launcher (client app). |
+| `eval/run_eval.py` | Automated eval over your own `eval/questions.json`, with a time breakdown. |
 | `eval/status.py` | Project state snapshot — config, files, store, eval, git. |
 
 ---
@@ -259,7 +296,9 @@ the documents are in another language.
 - **Scanned PDFs / images**: no OCR. Textless PDFs produce no chunks.
 - **Empty Excel templates**: header-only files produce no chunks.
 - **PDF tables**: extraction is unreliable — tables in PDFs come out as flat text.
-- **Speed**: CPU-only inference is ~20–60 s per answer. GPU drops it to ~2–5 s.
+- **Speed**: ~6.5 s per answer on my PC with the model loaded. A cold first
+  question took ~18 s, and earlier runs on the same PC averaged 20 s+, so it
+  depends heavily on what else the machine is doing.
 - **Packaging**: no `.exe` or `.msi` installer. Requires Python + Ollama.
 - **Mobile (iOS / Android)**: not supported — needs a local Python + Ollama
   runtime; cloud hosting would break the offline guarantee. Desktop only.
@@ -277,7 +316,8 @@ the documents are in another language.
 
 - OCR for scanned PDFs (Tesseract or a cloud-free alternative)
 - PyInstaller packaging into a single `.exe` (and `.app` / `.dmg` on macOS)
-- GPU detection with model size auto-selection (1b on CPU, 7b on GPU)
+- GPU detection with model size auto-selection (3b on CPU, 7b on GPU)
+- A Windows launcher that does the first-time setup by itself
 - More languages (Spanish, German, Kinyarwanda)
 - Better eval: semantic similarity scoring instead of keyword matching
 - Tests for the loaders (characterization tests)
@@ -286,9 +326,10 @@ the documents are in another language.
 
 ## Model choices
 
-- **llama3.2:3b** (default): best quality-speed balance on CPU
-- **llama3.2:1b**: ~2× faster, slightly weaker answers — pickable in the client app
-- **qwen2.5:7b**: stronger reasoning, ~3× slower on CPU — use if you have a GPU
+- **llama3.2:3b** (default): 12/12 on my eval, best balance on CPU
+- **llama3.2:1b**: only ~13% faster on my PC and much weaker (7/12). Not
+  recommended; pickable in the client app if RAM is tight
+- **qwen2.5:7b**: larger and slower, not in my eval — try it if you have a GPU
 - **nomic-embed-text**: fast, local, good English/French embeddings
 
 ---

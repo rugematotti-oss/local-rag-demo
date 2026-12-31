@@ -88,11 +88,12 @@ def evaluate_question(q: dict, idx: int, total: int) -> dict:
         "answer": answer_text,
         "sources": [s["source"] for s in result["sources"]],
         "elapsed_s": elapsed,
+        "timings": result["timings"],
     }
 
 
 def main():
-    questions = json.loads(QUESTIONS_FILE.read_text())
+    questions = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
     results = []
     for i, q in enumerate(questions, start=1):
         print(f"[{i}/{len(questions)}] {q['question'][:60]}...", flush=True)
@@ -121,6 +122,14 @@ def main():
 
     times = [r["elapsed_s"] for r in results]
     print(f"Time: avg={sum(times)/len(times):.1f}s, max={max(times):.1f}s, min={min(times):.1f}s")
+
+    first = [r["timings"]["first_token_ms"] / 1000 for r in results]
+    print(f"First word: avg={sum(first)/len(first):.1f}s, max={max(first):.1f}s")
+
+    print("Where the time goes (avg per question):")
+    for label, key in [("retrieval", "retrieval_ms"), ("model load", "load_ms"),
+                       ("reading prompt", "prompt_ms"), ("writing answer", "gen_only_ms")]:
+        print(f"  {label:<15} {sum(r['timings'][key] for r in results) / len(results) / 1000:.1f}s")
 
     out_file = Path(__file__).parent / "results.json"
     out_file.write_text(json.dumps(results, indent=2))

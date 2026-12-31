@@ -1,4 +1,4 @@
-import time
+import threading
 from pathlib import Path
 from string import Template
 
@@ -8,7 +8,7 @@ from config import DATA_DIR, CHUNK_SIZE, CHUNK_OVERLAP
 from src.ingest import load_documents
 from src.chunking import chunk_documents
 from src import store
-from src.rag import answer
+from src.rag import answer, warmup
 from src.i18n import get_language, list_languages
 
 ROOT = Path(__file__).resolve().parent
@@ -131,11 +131,7 @@ if not st.session_state.ollama_ok:
 def available_models():
     try:
         import ollama
-        return [
-            m["name"].split(":")[0] + ":" + m["name"].split(":")[1]
-            if ":" in m["name"] else m["name"]
-            for m in ollama.list().get("models", [])
-        ]
+        return [m.model for m in ollama.list().models]
     except Exception:
         return []
 
@@ -143,6 +139,13 @@ def available_models():
 AVAILABLE = available_models()
 MODEL_CHOICES = ["llama3.2:1b", "llama3.2:3b", "qwen2.5:7b"]
 INSTALLED_CHOICES = [m for m in MODEL_CHOICES if any(m in a for a in AVAILABLE)]
+
+
+@st.cache_resource(show_spinner=False)
+def start_warmup(model, language):
+    """Once per model/language: load models in the background while the user types."""
+    threading.Thread(target=warmup, args=(model, language), daemon=True).start()
+    return True
 
 
 st.title(ui["app_title"])
@@ -276,6 +279,8 @@ with st.sidebar:
         st.rerun()
 
 
+start_warmup(st.session_state.model, st.session_state.lang)
+
 if store.count() == 0:
     st.info(ui["upload_to_start"])
     st.stop()
@@ -295,15 +300,18 @@ for i, msg in enumerate(st.session_state.history):
 question = st.chat_input(ui["chat_placeholder"])
 if question:
     _bubble("user", question, "live")
-    with st.spinner(ui["thinking"]):
+    with st.container(key="msg_assistant_live"):
+        live = st.empty()
+        live.markdown(f"_{ui['thinking']}_")
         result = answer(
             question,
             st.session_state.history,
             language=st.session_state.lang,
             source_filter=st.session_state.source_filter,
             model=st.session_state.model,
+            on_token=live.markdown,
         )
-    _bubble("assistant", result["answer"], "live")
+        live.markdown(result["answer"])
     if result.get("refused"):
         st.caption(ui["refusal_caption"])
 

@@ -12,7 +12,10 @@ CHUNK_OVERLAP = 150
 TOP_K = 2 
 COLLECTION_NAME = "documents"
 MAX_OUTPUT_TOKENS = 80
-MAX_HISTORY_MESSAGES = 4
+MAX_HISTORY_MESSAGES = 2
+NUM_CTX = 2048              # enough for 2 chunks + history; smaller = less RAM, faster load
+KEEP_ALIVE = "30m"          # keep BOTH models in RAM between questions
+EMBED_BATCH = 32            # chunks per embedding call during ingest
 # --- Fast mode: 0.5B model, small prompt, no history ---
 FAST_MODEL = "qwen2.5:0.5b"
 FAST_TOP_K = 1

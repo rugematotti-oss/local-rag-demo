@@ -1,10 +1,11 @@
 import streamlit as st
+import threading
 import time
 from config import DATA_DIR, CHUNK_SIZE, CHUNK_OVERLAP
 from src.ingest import load_documents
 from src.chunking import chunk_documents
 from src import store
-from src.rag import answer
+from src.rag import answer, warmup
 from src.i18n import get_language, list_languages
 
 st.set_page_config(page_title="Local RAG Demo", page_icon="📄", layout="wide")
@@ -37,6 +38,16 @@ if not st.session_state.ollama_ok:
     st.error("⚠️  Ollama is not running. Start it with `ollama serve` or the desktop app, then reload.")
     st.code(st.session_state.ollama_err, language="text")
     st.stop()
+
+
+@st.cache_resource(show_spinner=False)
+def start_warmup(language):
+    """Once per language: load models in the background while the user types."""
+    threading.Thread(target=warmup, args=(None, language), daemon=True).start()
+    return True
+
+
+start_warmup(st.session_state.lang)
 
 st.title("Local RAG Demo")
 st.caption("Runs fully offline. Your documents never leave this machine.")
@@ -165,16 +176,18 @@ if question:
     st.chat_message("user").write(question)
     t0 = time.perf_counter()
     with st.chat_message("assistant"):
-        with st.spinner("Thinking... (CPU inference can take 20-60s)"):
-            result = answer(
-                question,
-                st.session_state.history,
-                language=st.session_state.lang,
-                source_filter=st.session_state.source_filter,
-            )
+        live = st.empty()
+        live.markdown("_Thinking..._")
+        result = answer(
+            question,
+            st.session_state.history,
+            language=st.session_state.lang,
+            source_filter=st.session_state.source_filter,
+            on_token=live.markdown,
+        )
         elapsed = time.perf_counter() - t0
 
-        st.write(result["answer"])
+        live.markdown(result["answer"])
 
         if result.get("fake_citations"):
             st.warning(f"⚠️  Model cited page(s) {result['fake_citations']} not in retrieved context.")
@@ -188,9 +201,11 @@ if question:
 
         t = result["timings"]
         st.caption(
-            f"⏱ {elapsed:.1f}s · retrieval {t['retrieval_ms']:.0f}ms · "
-            f"gen {t['generation_ms']:.0f}ms · "
-            f"{t['gen_tokens']} tok @ {t['tokens_per_sec']:.1f} tok/s"
+            f"⏱ {elapsed:.1f}s · first word {t['first_token_ms'] / 1000:.1f}s · "
+            f"retrieval {t['retrieval_ms'] / 1000:.1f}s · "
+            f"load {t['load_ms'] / 1000:.1f}s · "
+            f"read {t['prompt_tokens']} tok in {t['prompt_ms'] / 1000:.1f}s · "
+            f"write {t['gen_tokens']} tok in {t['gen_only_ms'] / 1000:.1f}s @ {t['tokens_per_sec']:.1f} tok/s"
         )
 
     st.session_state.history.append({"role": "user", "content": question})

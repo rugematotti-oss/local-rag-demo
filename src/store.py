@@ -2,6 +2,8 @@ from config import STORAGE_DIR, COLLECTION_NAME, EMBED_MODEL
 import chromadb
 from chromadb.utils import embedding_functions
 
+from src.embeddings import embed
+
 _client = None
 _embed_fn = None
 
@@ -15,6 +17,8 @@ def _get_client():
 
 
 def _get_embed_fn():
+    # Only identifies the collection (keeps existing indexes readable).
+    # Vectors are computed by src.embeddings.embed, which sets keep_alive.
     global _embed_fn
     if _embed_fn is None:
         _embed_fn = embedding_functions.OllamaEmbeddingFunction(
@@ -38,18 +42,20 @@ def add_chunks(chunks: list[dict]):
     col.add(
         ids=[c["id"] for c in chunks],
         documents=[c["text"] for c in chunks],
+        embeddings=embed([c["text"] for c in chunks]),
         metadatas=[{"source": c["source"], "page": c["page"]} for c in chunks],
     )
 
 
 def query(question: str, k: int, source_filter: str | None = None) -> list[dict]:
     col = _collection()
-    if col.count() == 0:
+    total = col.count()
+    if total == 0:
         return []
     where = {"source": source_filter} if source_filter else None
     res = col.query(
-        query_texts=[question],
-        n_results=min(k, col.count()),
+        query_embeddings=embed([question]),
+        n_results=min(k, total),
         where=where,
     )
     hits = []
